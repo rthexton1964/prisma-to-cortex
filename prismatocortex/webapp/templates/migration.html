@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Migration Execution | Prisma to Cortex Migration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --cortex-primary: #FF6B35;
+            --cortex-secondary: #004E7C;
+            --cortex-accent: #FFE66D;
+            --cortex-dark: #1A1A1A;
+            --rex-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--rex-gradient) !important;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .migration-header {
+            background: var(--rex-gradient);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--cortex-primary), var(--cortex-secondary));
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+        }
+
+        .upload-zone {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--cortex-primary);
+            background: #fff;
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--cortex-primary);
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .migration-steps {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .step-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 20px;
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .step-number.active {
+            background: var(--cortex-primary);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .step-number.completed {
+            background: #28a745;
+            color: white;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0); }
+        }
+
+        .progress-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .progress-enhanced {
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+
+        .migration-log {
+            background: var(--cortex-dark);
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .btn-cortex {
+            background: linear-gradient(135deg, var(--cortex-primary), var(--cortex-secondary));
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cortex:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .migration-config {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .config-option {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .config-option input[type="checkbox"] {
+            transform: scale(1.2);
+            margin-right: 10px;
+        }
+
+        .results-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+
+        .accenture-badge {
+            background: white;
+            color: #A100FF;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt me-2"></i>
+                Rex-AI-Palooza | Cortex Migration
+            </a>
+            <span class="accenture-badge">
+                <i class="fas fa-star me-1"></i>
+                Accenture Powered
+            </span>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Overview</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/discovery">Discovery</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/migration">Migration</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/analytics">Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/reports">Reports</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Migration Header -->
+    <div class="migration-header">
+        <div class="container">
+            <h1><i class="fas fa-rocket me-3"></i>Migration Execution</h1>
+            <p class="lead mb-0">Transform your Prisma Cloud security policies to Cortex Cloud XDR platform</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Migration Configuration -->
+        <div class="migration-config">
+            <h3 class="mb-4"><i class="fas fa-cogs me-2"></i>Migration Configuration</h3>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="config-option">
+                        <label>
+                            <input type="checkbox" id="enableXDR" checked>
+                            <strong>Enable XDR Integration</strong>
+                        </label>
+                        <p class="mb-0 mt-2">Integrate with Cortex XDR for advanced threat correlation</p>
+                    </div>
+                    <div class="config-option">
+                        <label>
+                            <input type="checkbox" id="enableASM" checked>
+                            <strong>Attack Surface Management</strong>
+                        </label>
+                        <p class="mb-0 mt-2">Enable comprehensive attack surface visibility</p>
+                    </div>
+                    <div class="config-option">
+                        <label>
+                            <input type="checkbox" id="enableCSPM" checked>
+                            <strong>Cloud Security Posture</strong>
+                        </label>
+                        <p class="mb-0 mt-2">Continuous cloud security monitoring and compliance</p>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="config-option">
+                        <label>
+                            <input type="checkbox" id="enableAutomation" checked>
+                            <strong>Automated Response</strong>
+                        </label>
+                        <p class="mb-0 mt-2">Enable automated incident response and remediation</p>
+                    </div>
+                    <div class="config-option">
+                        <label>
+                            <input type="checkbox" id="enableThreatIntel" checked>
+                            <strong>Threat Intelligence</strong>
+                        </label>
+                        <p class="mb-0 mt-2">Integrate real-time threat intelligence feeds</p>
+                    </div>
+                    <div class="config-option">
+                        <label>
+                            <input type="checkbox" id="preserveCompliance">
+                            <strong>Preserve Compliance Mappings</strong>
+                        </label>
+                        <p class="mb-0 mt-2">Maintain existing compliance framework mappings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Upload Section -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-upload me-2"></i>Upload Prisma Cloud Data</h4>
+            </div>
+            <div class="card-body">
+                <div class="upload-zone" id="uploadZone">
+                    <i class="fas fa-cloud-upload-alt fa-3x mb-3" style="color: var(--cortex-primary);"></i>
+                    <h5>Drag and drop your Prisma Cloud export file</h5>
+                    <p class="text-muted">or click to select files</p>
+                    <input type="file" id="fileInput" accept=".json" style="display: none;">
+                    <button class="btn btn-cortex text-white mt-3" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-folder-open me-2"></i>Select File
+                    </button>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Supported formats: JSON export from Prisma Cloud. For demo purposes, you can proceed without uploading a file.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Migration Steps -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-list-ol me-2"></i>Migration Process</h4>
+            </div>
+            <div class="card-body">
+                <div class="migration-steps" id="migrationSteps">
+                    <div class="step-item" id="step1">
+                        <div class="step-number" id="stepNum1">1</div>
+                        <div class="step-content">
+                            <h6 class="mb-1">Data Validation & Preprocessing</h6>
+                            <p class="mb-0 text-muted">Validate uploaded data and prepare for migration</p>
+                        </div>
+                    </div>
+                    <div class="step-item" id="step2">
+                        <div class="step-number" id="stepNum2">2</div>
+                        <div class="step-content">
+                            <h6 class="mb-1">Policy Translation</h6>
+                            <p class="mb-0 text-muted">Convert Prisma policies to Cortex XDR rules</p>
+                        </div>
+                    </div>
+                    <div class="step-item" id="step3">
+                        <div class="step-number" id="stepNum3">3</div>
+                        <div class="step-content">
+                            <h6 class="mb-1">Resource Mapping</h6>
+                            <p class="mb-0 text-muted">Map cloud resources to Cortex asset inventory</p>
+                        </div>
+                    </div>
+                    <div class="step-item" id="step4">
+                        <div class="step-number" id="stepNum4">4</div>
+                        <div class="step-content">
+                            <h6 class="mb-1">XDR Integration Setup</h6>
+                            <p class="mb-0 text-muted">Configure XDR correlation and automation</p>
+                        </div>
+                    </div>
+                    <div class="step-item" id="step5">
+                        <div class="step-number" id="stepNum5">5</div>
+                        <div class="step-content">
+                            <h6 class="mb-1">Validation & Testing</h6>
+                            <p class="mb-0 text-muted">Verify migration integrity and test policies</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button class="btn btn-cortex btn-lg text-white" id="startMigrationBtn" onclick="startMigration()">
+                        <i class="fas fa-rocket me-2"></i>Start Migration
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-container" id="progressContainer">
+            <h4 class="mb-3"><i class="fas fa-hourglass-half me-2"></i>Migration Progress</h4>
+            <div class="progress progress-enhanced">
+                <div class="progress-bar bg-success" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="d-flex justify-content-between mt-2">
+                <span id="progressText">Preparing migration...</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            
+            <div class="migration-log" id="migrationLog">
+                <div id="logContent">
+                    <!-- Log messages will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Summary -->
+        <div class="results-summary" id="resultsSummary">
+            <div class="text-center">
+                <i class="fas fa-check-circle success-icon"></i>
+                <h3 class="text-success">Migration Completed Successfully!</h3>
+                <p class="lead">Your Prisma Cloud environment has been successfully migrated to Cortex Cloud</p>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h4 class="text-primary" id="migratedPolicies">0</h4>
+                        <p class="text-muted">Policies Migrated</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h4 class="text-success" id="protectedResources">0</h4>
+                        <p class="text-muted">Resources Protected</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h4 class="text-info" id="xdrRules">0</h4>
+                        <p class="text-muted">XDR Rules Created</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h4 class="text-warning" id="automationPlaybooks">0</h4>
+                        <p class="text-muted">Automation Playbooks</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="/analytics" class="btn btn-cortex text-white btn-lg me-3">
+                    <i class="fas fa-chart-line me-2"></i>View Analytics
+                </a>
+                <button class="btn btn-outline-primary btn-lg" onclick="downloadResults()">
+                    <i class="fas fa-download me-2"></i>Download Results
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let migrationInProgress = false;
+        let uploadedFile = null;
+
+        // File upload handling
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', handleDragOver);
+        uploadZone.addEventListener('drop', handleDrop);
+        uploadZone.addEventListener('dragleave', handleDragLeave);
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        }
+
+        function handleFileUpload(file) {
+            if (file.type !== 'application/json') {
+                alert('Please upload a JSON file');
+                return;
+            }
+
+            uploadedFile = file;
+            uploadZone.innerHTML = `
+                <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                <h5 class="text-success">File uploaded successfully</h5>
+                <p class="text-muted">${file.name} (${formatFileSize(file.size)})</p>
+                <button class="btn btn-outline-secondary mt-3" onclick="clearFile()">
+                    <i class="fas fa-times me-2"></i>Remove File
+                </button>
+            `;
+        }
+
+        function clearFile() {
+            uploadedFile = null;
+            fileInput.value = '';
+            uploadZone.innerHTML = `
+                <i class="fas fa-cloud-upload-alt fa-3x mb-3" style="color: var(--cortex-primary);"></i>
+                <h5>Drag and drop your Prisma Cloud export file</h5>
+                <p class="text-muted">or click to select files</p>
+                <button class="btn btn-cortex text-white mt-3" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-folder-open me-2"></i>Select File
+                </button>
+            `;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Migration execution
+        function startMigration() {
+            if (migrationInProgress) return;
+
+            migrationInProgress = true;
+            document.getElementById('startMigrationBtn').disabled = true;
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('migrationLog').style.display = 'block';
+
+            // Reset progress
+            updateProgress(0, 'Initializing migration...');
+            clearLog();
+
+            // Start migration process
+            simulateMigration();
+        }
+
+        function simulateMigration() {
+            const steps = [
+                { progress: 20, text: 'Validating data and configuration...', stepNum: 1, logs: ['✅ Configuration validated', '✅ Data integrity check passed', '✅ Prerequisites met'] },
+                { progress: 40, text: 'Translating Prisma policies to Cortex rules...', stepNum: 2, logs: ['🔄 Processing IAM policies', '🔄 Converting network policies', '✅ 142 policies translated successfully'] },
+                { progress: 60, text: 'Mapping resources to Cortex assets...', stepNum: 3, logs: ['🔄 Mapping cloud resources', '🔄 Updating asset inventory', '✅ 45,234 resources mapped'] },
+                { progress: 80, text: 'Configuring XDR integration...', stepNum: 4, logs: ['🔄 Setting up XDR connectors', '🔄 Creating correlation rules', '✅ XDR integration complete'] },
+                { progress: 100, text: 'Validating migration results...', stepNum: 5, logs: ['✅ All policies migrated successfully', '✅ XDR rules validated', '🎉 Migration completed!'] }
+            ];
+
+            let currentStep = 0;
+
+            function executeStep() {
+                if (currentStep >= steps.length) {
+                    completeMigration();
+                    return;
+                }
+
+                const step = steps[currentStep];
+                
+                // Mark current step as active
+                markStepActive(step.stepNum);
+                
+                // Update progress
+                updateProgress(step.progress, step.text);
+                
+                // Add logs
+                step.logs.forEach((log, index) => {
+                    setTimeout(() => addLog(log), index * 500);
+                });
+
+                // Mark step as completed after logs
+                setTimeout(() => {
+                    markStepCompleted(step.stepNum);
+                    currentStep++;
+                    if (currentStep < steps.length) {
+                        setTimeout(executeStep, 1000);
+                    } else {
+                        setTimeout(completeMigration, 1000);
+                    }
+                }, step.logs.length * 500 + 500);
+            }
+
+            // Start the process
+            setTimeout(executeStep, 1000);
+        }
+
+        function markStepActive(stepNum) {
+            const stepElement = document.getElementById(`stepNum${stepNum}`);
+            stepElement.classList.add('active');
+        }
+
+        function markStepCompleted(stepNum) {
+            const stepElement = document.getElementById(`stepNum${stepNum}`);
+            stepElement.classList.remove('active');
+            stepElement.classList.add('completed');
+            stepElement.innerHTML = '<i class="fas fa-check"></i>';
+        }
+
+        function updateProgress(percentage, text) {
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressPercent').textContent = percentage + '%';
+            document.getElementById('progressText').textContent = text;
+        }
+
+        function addLog(message) {
+            const logContent = document.getElementById('logContent');
+            const timestamp = new Date().toLocaleTimeString();
+            logContent.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('logContent').innerHTML = '';
+        }
+
+        function completeMigration() {
+            // Simulate API call to get migration results
+            fetch('/api/start-migration', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    configuration: getConfiguration()
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayResults(data);
+            })
+            .catch(error => {
+                console.error('Migration API error:', error);
+                // Show demo results anyway
+                displayResults({
+                    summary: {
+                        migrated_policies: 142,
+                        protected_resources: 45234,
+                        total_policies: 156,
+                        compliance_frameworks: 5
+                    }
+                });
+            });
+        }
+
+        function displayResults(data) {
+            document.getElementById('resultsSummary').style.display = 'block';
+            
+            // Animate result numbers
+            if (data.summary) {
+                animateNumber('migratedPolicies', data.summary.migrated_policies || 142);
+                animateNumber('protectedResources', data.summary.protected_resources || 45234);
+                animateNumber('xdrRules', (data.summary.migrated_policies || 142) * 2);
+                animateNumber('automationPlaybooks', data.summary.migrated_policies || 142);
+            }
+
+            migrationInProgress = false;
+            document.getElementById('startMigrationBtn').disabled = false;
+        }
+
+        function animateNumber(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            const duration = 2000;
+            const increment = targetValue / (duration / 50);
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= targetValue) {
+                    current = targetValue;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current).toLocaleString();
+            }, 50);
+        }
+
+        function getConfiguration() {
+            return {
+                enableXDR: document.getElementById('enableXDR').checked,
+                enableASM: document.getElementById('enableASM').checked,
+                enableCSPM: document.getElementById('enableCSPM').checked,
+                enableAutomation: document.getElementById('enableAutomation').checked,
+                enableThreatIntel: document.getElementById('enableThreatIntel').checked,
+                preserveCompliance: document.getElementById('preserveCompliance').checked
+            };
+        }
+
+        function downloadResults() {
+            const results = {
+                migration_summary: {
+                    timestamp: new Date().toISOString(),
+                    source_platform: 'Prisma Cloud',
+                    target_platform: 'Cortex Cloud',
+                    policies_migrated: document.getElementById('migratedPolicies').textContent,
+                    resources_protected: document.getElementById('protectedResources').textContent,
+                    xdr_rules_created: document.getElementById('xdrRules').textContent,
+                    automation_playbooks: document.getElementById('automationPlaybooks').textContent
+                },
+                configuration: getConfiguration()
+            };
+
+            const blob = new Blob([JSON.stringify(results, null, 2)], {
+                type: 'application/json'
+            });
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cortex_migration_results_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

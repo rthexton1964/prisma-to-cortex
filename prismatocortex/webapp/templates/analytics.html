@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics & Insights | Prisma to Cortex Migration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --cortex-primary: #FF6B35;
+            --cortex-secondary: #004E7C;
+            --cortex-accent: #FFE66D;
+            --rex-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--rex-gradient) !important;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .analytics-header {
+            background: var(--rex-gradient);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--cortex-primary), var(--cortex-secondary));
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+
+        .metric-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--cortex-primary);
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .timeline-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .phase-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .phase-item:last-child {
+            border-bottom: none;
+        }
+
+        .phase-status {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+
+        .status-completed {
+            background: #28a745;
+        }
+
+        .status-active {
+            background: var(--cortex-accent);
+            color: #333;
+            animation: pulse 2s infinite;
+        }
+
+        .status-pending {
+            background: rgba(255,255,255,0.3);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 230, 109, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 230, 109, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 230, 109, 0); }
+        }
+
+        .accenture-badge {
+            background: white;
+            color: #A100FF;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt me-2"></i>
+                Rex-AI-Palooza | Cortex Migration
+            </a>
+            <span class="accenture-badge">
+                <i class="fas fa-star me-1"></i>
+                Accenture Powered
+            </span>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Overview</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/discovery">Discovery</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/migration">Migration</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/analytics">Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/reports">Reports</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Analytics Header -->
+    <div class="analytics-header">
+        <div class="container">
+            <h1><i class="fas fa-chart-line me-3"></i>Analytics & Insights</h1>
+            <p class="lead mb-0">Real-time monitoring and insights for your Cortex migration journey</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Key Metrics -->
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="metric-card">
+                    <div class="metric-number">142</div>
+                    <div class="metric-label">Policies Migrated</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="metric-card">
+                    <div class="metric-number">45,234</div>
+                    <div class="metric-label">Protected Resources</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="metric-card">
+                    <div class="metric-number">284</div>
+                    <div class="metric-label">XDR Rules Active</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="metric-card">
+                    <div class="metric-number">98.7%</div>
+                    <div class="metric-label">Migration Success Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Migration Roadmap Timeline -->
+        <div class="timeline-card">
+            <h3 class="mb-4"><i class="fas fa-road me-2"></i>Migration Roadmap & Strategic Timeline</h3>
+            <div class="row">
+                <div class="col-lg-6">
+                    <h5>Project Timeline</h5>
+                    <p>Total Duration: 6 weeks | Go-Live: January 15, 2024</p>
+                    
+                    <div class="phase-item">
+                        <div class="phase-status status-completed">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Phase 1: Discovery & Assessment</h6>
+                            <small>Completed - 100%</small>
+                        </div>
+                    </div>
+                    
+                    <div class="phase-item">
+                        <div class="phase-status status-completed">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Phase 2: Policy Migration</h6>
+                            <small>Completed - 100%</small>
+                        </div>
+                    </div>
+                    
+                    <div class="phase-item">
+                        <div class="phase-status status-active">
+                            73%
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Phase 3: XDR Integration</h6>
+                            <small>In Progress - 73% complete</small>
+                        </div>
+                    </div>
+                    
+                    <div class="phase-item">
+                        <div class="phase-status status-pending">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Phase 4: Testing & Validation</h6>
+                            <small>Scheduled - Starting next week</small>
+                        </div>
+                    </div>
+                    
+                    <div class="phase-item">
+                        <div class="phase-status status-pending">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Phase 5: Go-Live & Production</h6>
+                            <small>Scheduled - January 15, 2024</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <h5>Risk Mitigation Status</h5>
+                    <div class="alert alert-success">
+                        <i class="fas fa-shield-check me-2"></i>
+                        High Priority Risks: 0 Active
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Medium Priority Risks: 2 Monitoring
+                    </div>
+                    
+                    <h6 class="mt-4">Next Milestones</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-calendar-check me-2"></i>XDR configuration complete - Dec 28</li>
+                        <li class="mb-2"><i class="fas fa-vial me-2"></i>Testing phase begins - Jan 2</li>
+                        <li class="mb-2"><i class="fas fa-flag-checkered me-2"></i>Production cutover - Jan 15</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Policy Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="policyChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Threat Detection Trends</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="threatChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Items -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-tasks me-2"></i>Action Items & Recommendations</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Immediate Actions</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Complete XDR correlation rule testing</li>
+                            <li class="list-group-item">Validate automation playbook triggers</li>
+                            <li class="list-group-item">Schedule user training sessions</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Optimization Opportunities</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Enable advanced threat hunting features</li>
+                            <li class="list-group-item">Configure custom dashboards</li>
+                            <li class="list-group-item">Set up compliance reporting automation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Policy Distribution Chart
+        const policyCtx = document.getElementById('policyChart').getContext('2d');
+        new Chart(policyCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['IAM Policies', 'Network Security', 'Data Protection', 'Compliance', 'Monitoring'],
+                datasets: [{
+                    data: [35, 28, 22, 10, 5],
+                    backgroundColor: ['#FF6B35', '#004E7C', '#FFE66D', '#28a745', '#6c757d'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Threat Detection Trends Chart
+        const threatCtx = document.getElementById('threatChart').getContext('2d');
+        new Chart(threatCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Threats Detected',
+                    data: [12, 19, 3, 5],
+                    borderColor: '#FF6B35',
+                    backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                    fill: true
+                }, {
+                    label: 'Incidents Resolved',
+                    data: [8, 15, 2, 4],
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
